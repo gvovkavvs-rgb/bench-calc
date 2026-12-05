@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Максимум в жиме лежа</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Fira+Sans+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DADDE0;--surface:#EEF0F2;--ink:#1A2330;--mute:#556070;--line:#B7BEC6;--accent:#C8332B;--onaccent:#fff;
+--disp:"Fira Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--body:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161B;--surface:#1B2128;--ink:#ECEEF0;--mute:#9AA4B0;--line:#2E3640;--accent:#E0524A}}
+:root[data-theme="dark"]{--bg:#12161B;--surface:#1B2128;--ink:#ECEEF0;--mute:#9AA4B0;--line:#2E3640;--accent:#E0524A}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);min-height:100%}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font:800 clamp(40px,10vw,68px)/.95 var(--disp);margin:0 0 8px;letter-spacing:.2px}
+.lead{color:var(--mute);margin:0 0 24px;max-width:46ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+label,.lbl{display:block;font-weight:600;margin-bottom:6px}
+input[type=number]{width:100%;font:700 32px/1.1 var(--disp);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 16px var(--body);padding:14px 16px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.reps{margin-top:18px}
+.reps-top{display:flex;justify-content:space-between;align-items:baseline}
+.reps-top b{font:800 32px/1 var(--disp)}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.hint{color:var(--mute);font-size:14px;min-height:21px;margin:2px 0 0}
+.result{text-align:left}
+.big{font:800 clamp(88px,26vw,168px)/.85 var(--disp);letter-spacing:-1px;display:flex;align-items:baseline;gap:10px}
+.big small{font:600 28px var(--disp);color:var(--mute);letter-spacing:0}
+.range{color:var(--mute);margin:8px 0 18px}
+.bar{display:flex;align-items:center;overflow-x:auto;padding:6px 0 10px;min-height:130px}
+.shaft{flex:none;width:56px;height:12px;background:linear-gradient(#aeb5bd,#7c858f);border-radius:3px 0 0 3px}
+.collar{flex:none;width:10px;height:34px;background:#59616b;border-radius:2px;margin-right:3px}
+.tip{flex:none;width:26px;height:16px;background:linear-gradient(#aeb5bd,#7c858f);border-radius:0 3px 3px 0}
+.plate{flex:none;margin-right:3px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 13px var(--body);writing-mode:vertical-rl;transform:rotate(180deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.load{margin:0;color:var(--mute)}
+.load b{color:var(--ink)}
+h2{font:700 26px/1.1 var(--disp);margin:0 0 12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td:last-child,th:last-child{text-align:right}
+td.n{font-variant-numeric:tabular-nums;font-weight:600}
+tr:last-child td{border-bottom:0}
+.wrap{overflow-x:auto}
+.note{color:var(--mute);font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ваш максимум в жиме лежа</h1>
+  <p class="lead">Введите рабочий вес и сколько раз вы его выжали. Калькулятор оценит вес на одно повторение.</p>
+
+  <section class="card" aria-label="Данные">
+    <div class="row">
+      <div>
+        <label for="w">Вес на штанге</label>
+        <input id="w" type="number" inputmode="decimal" min="1" step="0.5" value="80">
+      </div>
+      <div class="seg" role="group" aria-label="Единицы">
+        <button type="button" id="ukg" aria-pressed="true">кг</button>
+        <button type="button" id="ulb" aria-pressed="false">lb</button>
+      </div>
+    </div>
+    <div class="reps">
+      <div class="reps-top"><label for="r" style="margin:0">Повторений</label><b id="rv">5</b></div>
+      <input id="r" type="range" min="1" max="12" value="5">
+      <p class="hint" id="hint"></p>
+    </div>
+  </section>
+
+  <section class="card result" aria-live="polite">
+    <div class="big"><span id="max">0</span><small id="u1">кг</small></div>
+    <p class="range" id="rng"></p>
+    <div class="bar" id="bar"></div>
+    <p class="load" id="load"></p>
+  </section>
+
+  <section class="card">
+    <h2>Рабочие веса от максимума</h2>
+    <div class="wrap"><table><thead><tr><th>Процент</th><th>Вес</th><th>Повторов примерно</th></tr></thead><tbody id="pct"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Что дала каждая формула</h2>
+    <div class="wrap"><table><thead><tr><th>Формула</th><th>Результат</th></tr></thead><tbody id="frm"></tbody></table></div>
+    <p class="note" style="margin-top:12px">Итог — среднее по всем семи формулам. Оценка надёжнее всего при 2–8 повторениях. Это ориентир, а не замена пробного подхода: проверяйте максимум только со страховщиком.</p>
+  </section>
+</main>
+
+<script>
+var F={
+ "Эпли":function(w,r){return w*(1+r/30)},
+ "Бжицки":function(w,r){return w*36/(37-r)},
+ "Лэндер":function(w,r){return 100*w/(101.3-2.67123*r)},
+ "Ломбарди":function(w,r){return w*Math.pow(r,0.10)},
+ "О’Коннер":function(w,r){return w*(1+0.025*r)},
+ "Мэйхью":function(w,r){return 100*w/(52.2+41.9*Math.exp(-0.055*r))},
+ "Уэтен":function(w,r){return 100*w/(48.8+53.8*Math.exp(-0.075*r))}
+};
+var PCT=[[100,1],[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[60,16],[50,20]];
+var KG={set:[25,20,15,10,5,2.5,1.25],bar:20,step:2.5,col:{25:"#C8332B",20:"#2B5FB4",15:"#E0B422",10:"#2E8B57",5:"#F2F2F2",2.5:"#2A2F36",1.25:"#9AA3AD"}};
+var LB={set:[45,35,25,10,5,2.5],bar:45,step:5,col:{45:"#2B5FB4",35:"#E0B422",25:"#2E8B57",10:"#F2F2F2",5:"#C8332B",2.5:"#9AA3AD"}};
+var LIGHT={"#F2F2F2":1,"#E0B422":1,"#9AA3AD":1};
+var unit="kg";
+var $=function(i){return document.getElementById(i)};
+function fmt(x){return x.toLocaleString("ru-RU",{maximumFractionDigits:1})}
+function snap(x,s){return Math.round(x/s)*s}
+
+function plates(total,cfg){
+ var side=(total-cfg.bar)/2,out=[];
+ if(side<0)return null;
+ cfg.set.forEach(function(p){while(side>=p-1e-9){out.push(p);side-=p}});
+ return out;
+}
+
+function calc(){
+ var w=parseFloat($("w").value),r=parseInt($("r").value,10),cfg=unit==="kg"?KG:LB;
+ $("rv").textContent=r;
+ $("hint").textContent=r===1?"Один повтор — это уже ваш максимум.":(r>10?"Больше 10 повторений: оценка получается менее точной.":"");
+ $("u1").textContent=unit==="kg"?"кг":"lb";
+ if(!(w>0)){$("max").textContent="—";$("rng").textContent="Введите вес больше нуля.";$("bar").innerHTML="";$("load").textContent="";$("pct").innerHTML="";$("frm").innerHTML="";return}
+ var vals=Object.keys(F).map(function(k){return [k,r===1?w:F[k](w,r)]});
+ var nums=vals.map(function(v){return v[1]});
+ var avg=nums.reduce(function(a,b){return a+b},0)/nums.length;
+ var lo=Math.min.apply(null,nums),hi=Math.max.apply(null,nums),u=unit==="kg"?"кг":"lb";
+ $("max").textContent=fmt(Math.round(avg*10)/10);
+ $("rng").textContent=r===1?"Подтверждённый максимум.":"Разброс формул: от "+fmt(Math.round(lo*10)/10)+" до "+fmt(Math.round(hi*10)/10)+" "+u+".";
+ $("pct").innerHTML=PCT.map(function(p){return "<tr><td>"+p[0]+"%</td><td class=n>"+fmt(snap(avg*p[0]/100,cfg.step))+" "+u+"</td><td>"+p[1]+"</td></tr>"}).join("");
+ $("frm").innerHTML=vals.map(function(v){return "<tr><td>"+v[0]+"</td><td class=n>"+fmt(Math.round(v[1]*10)/10)+" "+u+"</td></tr>"}).join("");
+ drawBar(snap(avg,cfg.step),cfg,u);
+}
+
+function drawBar(total,cfg,u){
+ var p=plates(total,cfg),max=cfg.set[0],html="";
+ if(!p){$("bar").innerHTML="";$("load").textContent="Это меньше пустого грифа ("+cfg.bar+" "+u+").";return}
+ html='<div class="shaft"></div><div class="collar"></div>';
+ p.forEach(function(x){
+  var h=Math.round(44+66*Math.sqrt(x/max)),wd=Math.round(14+12*(x/max)),c=cfg.col[x];
+  html+='<div class="plate" style="height:'+h+'px;width:'+wd+'px;background:'+c+';color:'+(LIGHT[c]?"#111":"#fff")+'">'+fmt(x)+'</div>';
+ });
+ html+='<div class="tip"></div>';
+ $("bar").innerHTML=html;
+ $("load").innerHTML="Гриф "+cfg.bar+" "+u+(p.length?", на каждую сторону: <b>"+p.map(fmt).join(" + ")+"</b>":", блины не нужны")+". Общий вес: <b>"+fmt(total)+" "+u+"</b> (округлено до шага "+fmt(cfg.step)+").";
+}
+
+function setUnit(next){
+ if(next===unit)return;
+ var w=parseFloat($("w").value);
+ if(w>0)$("w").value=Math.round((next==="lb"?w*2.20462:w/2.20462)*2)/2;
+ unit=next;
+ $("ukg").setAttribute("aria-pressed",unit==="kg");
+ $("ulb").setAttribute("aria-pressed",unit==="lb");
+ calc();
+}
+$("w").addEventListener("input",calc);
+$("r").addEventListener("input",calc);
+$("ukg").addEventListener("click",function(){setUnit("kg")});
+$("ulb").addEventListener("click",function(){setUnit("lb")});
+calc();
+
+/* Telegram Mini App */
+(function(){
+ var tg=window.Telegram&&window.Telegram.WebApp;
+ if(!tg)return;
+ function theme(){
+  var t=tg.themeParams||{},s=document.documentElement.style;
+  function set(k,v){if(v)s.setProperty(k,v)}
+  set("--bg",t.secondary_bg_color||t.bg_color);
+  set("--surface",t.section_bg_color||t.bg_color);
+  set("--ink",t.text_color);
+  set("--mute",t.hint_color);
+  set("--line",t.section_separator_color||t.hint_color);
+  s.setProperty("color-scheme",tg.colorScheme==="dark"?"dark":"light");
+  try{tg.setHeaderColor(t.secondary_bg_color||t.bg_color);tg.setBackgroundColor(t.secondary_bg_color||t.bg_color)}catch(e){}
+ }
+ try{tg.ready();tg.expand();theme();tg.onEvent("themeChanged",theme)}catch(e){}
+ try{
+  tg.MainButton.setParams({text:"Закрыть",is_visible:true});
+  tg.MainButton.onClick(function(){tg.close()});
+ }catch(e){}
+})();
+</script>
+</body>
+</html>
